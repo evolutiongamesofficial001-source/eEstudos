@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>eEstudos</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --text: #c9d1d9;
+      --accent: #58a6ff;
+      --green: #238636;
+      --yellow: #bb8009;
+      --red: #c82333;
+      --border: #30363d;
+    }
+    body.light {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #24292e;
+      --accent: #0366d6;
+      --border: #d1d5da;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      background: var(--card);
+      padding: 1rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    h1 { color: var(--accent); margin: 0; font-size: 2rem; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      margin: 1rem 0;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 0.8rem;
+      margin: 0.5rem 0;
+      background: rgba(13,17,23,0.6);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+    }
+    textarea { min-height: 100px; resize: vertical; overflow-wrap: break-word; }
+    button {
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 0.3rem;
+    }
+    .primary { background: var(--accent); color: white; }
+    .danger { background: var(--red); color: white; }
+    .success { background: var(--green); color: white; }
+    .item {
+      background: rgba(255,255,255,0.05);
+      padding: 1rem;
+      margin: 0.8rem 0;
+      border-radius: 8px;
+      border-left: 5px solid;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .item:hover { transform: translateY(-3px); }
+    .normal   { border-left-color: var(--green); }
+    .importante { border-left-color: var(--yellow); }
+    .muito    { border-left-color: var(--red); }
+    .meta { font-size: 0.85rem; color: #8b949e; margin-top: 0.5rem; }
+    .titulo { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .count { font-size: 2.5rem; font-weight: bold; color: var(--accent); text-align: center; }
+    .hidden { display: none !important; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0; }
+    .ia-btn {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      background: var(--accent);
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border-radius: 12px;
+      font-weight: bold;
+      z-index: 99;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      font-size: 0.95rem;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+    .modal-content {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 90%;
+      max-width: 800px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+    .close { position: absolute; top: 10px; right: 15px; font-size: 2rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>eEstudos</h1>
+  <p>Evilution Studios • 2026</p>
+  <button onclick="document.body.classList.toggle('light')">Alternar Tema</button>
+</header>
+
+<div class="container">
+
+  <!-- Dashboard -->
+  <div id="dashboard">
+    <h2>Dashboard</h2>
+    <div class="grid">
+      <div class="card"><h3>Cursos</h3><div class="count" id="count-cursos">0</div></div>
+      <div class="card"><h3>Materias</h3><div class="count" id="count-capitulos">0</div></div>
+      <div class="card"><h3>Cadernos</h3><div class="count" id="count-anotacoes">0</div></div>
+      <div class="card"><h3>Revisões Hoje</h3><div class="count" id="count-revisoes">0</div></div>
+    </div>
+    <div class="card">
+      <button class="primary" onclick="show('cursos')">Ir para Meus Cursos</button>
+    </div>
+  </div>
+
+  <!-- Cursos -->
+  <div id="cursos" class="hidden">
+    <h2>Meus Cursos</h2>
+    <input type="text" id="curso-nome" placeholder="Ex: Direito" autofocus>
+    <button class="primary" onclick="addCurso()">+ Novo Curso</button>
+    <div id="lista-cursos" class="grid" style="margin-top:1.5rem;"></div>
+  </div>
+
+  <!-- Capítulos -->
+  <div id="capitulos" class="hidden">
+    <button class="primary" onclick="show('cursos')">← Voltar aos Cursos</button>
+    <h2 id="nome-curso"></h2>
+    <div class="toolbar">
+      <input type="text" id="capitulo-nome" placeholder="Ex: Funções Quadráticas">
+      <button class="primary" onclick="addCapitulo()">+ Capítulo</button>
+      <button class="success" onclick="modoEstudo()">Modo Estudo</button>
+      <button class="primary" onclick="abrirAdicionarAgenda()">+ Trabalho/Prova</button>
+      <button class="primary" onclick="verAgendaCurso()">Ver Calendário</button>
+    </div>
+    <div id="lista-capitulos"></div>
+  </div>
+
+  <!-- Anotações -->
+  <div id="anotacoes" class="hidden">
+    <button class="primary" onclick="show('capitulos')">← Voltar aos Capítulos</button>
+    <h2 id="nome-capitulo"></h2>
+    <div class="card">
+      <input type="text" id="anotacao-titulo" placeholder="Título (opcional)">
+      <select id="prioridade">
+        <option value="normal">Normal (verde)</option>
+        <option value="importante">Importante (amarelo)</option>
+        <option value="muito">Muito importante (vermelho)</option>
+      </select>
+      <textarea id="anotacao-texto" placeholder="Escreva o conteúdo aqui..."></textarea>
+      <div id="contador" style="font-size:0.85rem; color:#8b949e; text-align:right; margin-top:0.4rem;">0 palavras • 0 caracteres</div>
+      <button class="primary" onclick="addAnotacao()">Salvar Anotação</button>
+    </div>
+    <div id="lista-anotacoes"></div>
+  </div>
+
+  <!-- Formulário adicionar trabalho/prova -->
+  <div id="adicionar-agenda" class="hidden card">
+    <button class="primary" onclick="fecharAdicionarAgenda()">← Voltar</button>
+    <h2>Adicionar Trabalho / Prova</h2>
+    <input type="text" id="agenda-descricao" placeholder="Descrição (ex: Prova de Física)">
+    <input type="date" id="agenda-data">
+    <select id="agenda-prioridade">
+      <option value="normal">Normal (verde)</option>
+      <option value="importante">Importante (amarelo)</option>
+      <option value="muito">Muito importante (vermelho)</option>
+    </select>
+    <button class="primary" onclick="addAgenda()">Salvar</button>
+  </div>
+
+  <!-- Lista de agenda do curso -->
+  <div id="agenda-curso" class="hidden">
+    <button class="primary" onclick="fecharAgendaCurso()">← Voltar</button>
+    <h2>Calendário de Provas / Trabalhos</h2>
+    <div id="lista-agenda"></div>
+  </div>
+
+</div>
+
+<!-- Modal de anotações -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <span class="close" onclick="fecharModal()">×</span>
+    <h2 id="modal-titulo"></h2>
+    <div class="meta" id="modal-meta"></div>
+    <textarea id="modal-texto" style="min-height:300px; margin-top:1rem;"></textarea>
+    <div style="margin-top:1rem; text-align:right;">
+      <button class="primary" onclick="salvarEdicaoModal()">Salvar</button>
+      <button class="danger" onclick="fecharModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// Dados e estado
+// ──────────────────────────────────────────────
+let dados = JSON.parse(localStorage.getItem('estudos2026')) || { cursos: [] };
+let cursoAtualId = null;
+let capituloAtualId = null;
+let anotacaoEditId = null;
+
+// ──────────────────────────────────────────────
+// Utilitários
+// ──────────────────────────────────────────────
+function salvar() {
+  localStorage.setItem('estudos2026', JSON.stringify(dados));
+}
+
+function findCurso() {
+  return dados.cursos.find(c => c.id === cursoAtualId);
+}
+
+function findCapitulo() {
+  const curso = findCurso();
+  return curso?.capitulos?.find(cap => cap.id === capituloAtualId);
+}
+
+function show(tela) {
+  document.querySelectorAll('#dashboard,#cursos,#capitulos,#anotacoes,#adicionar-agenda,#agenda-curso').forEach(el => el.classList.add('hidden'));
+  document.getElementById(tela).classList.remove('hidden');
+
+  if (tela === 'dashboard') atualizarDashboard();
+  if (tela === 'cursos') renderCursos();
+  if (tela === 'capitulos') renderCapitulos();
+  if (tela === 'anotacoes') renderAnotacoes();
+  if (tela === 'agenda-curso') renderAgendaCurso();
+}
+
+// ──────────────────────────────────────────────
+// Dashboard
+// ──────────────────────────────────────────────
+function atualizarDashboard() {
+  let tc = dados.cursos.length;
+  let tcap = 0, tanot = 0, trevisoes = 0;
+  const hoje = new Date().toDateString();
+
+  dados.cursos.forEach(c => {
+    if (c.capitulos) {
+      tcap += c.capitulos.length;
+      c.capitulos.forEach(cap => {
+        if (cap.anotacoes) {
+          tanot += cap.anotacoes.length;
+          cap.anotacoes.forEach(a => {
+            if (a.ultimaRevisao && new Date(a.ultimaRevisao).toDateString() === hoje) trevisoes++;
+          });
+        }
+      });
+    }
+  });
+
+  document.getElementById('count-cursos').textContent = tc;
+  document.getElementById('count-capitulos').textContent = tcap;
+  document.getElementById('count-anotacoes').textContent = tanot;
+  document.getElementById('count-revisoes').textContent = trevisoes;
+}
+
+// ──────────────────────────────────────────────
+// Cursos
+// ──────────────────────────────────────────────
+function addCurso() {
+  const nome = document.getElementById('curso-nome').value.trim();
+  if (!nome) return alert('Digite o nome do curso');
+  dados.cursos.push({ id: Date.now(), nome, capitulos: [], agenda: [] });
+  salvar();
+  document.getElementById('curso-nome').value = '';
+  renderCursos();
+  atualizarDashboard();
+}
+
+function apagarCurso(id) {
+  if (!confirm('Apagar este curso e todo o conteúdo? (não pode desfazer)')) return;
+  dados.cursos = dados.cursos.filter(c => c.id !== id);
+  if (cursoAtualId === id) cursoAtualId = null;
+  salvar();
+  renderCursos();
+  atualizarDashboard();
+}
+
+function renderCursos() {
+  const cont = document.getElementById('lista-cursos');
+  cont.innerHTML = dados.cursos.length ? '' : '<p style="text-align:center;color:#8b949e;">Nenhum curso criado</p>';
+  dados.cursos.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'card item';
+    div.innerHTML = `
+      <h3>${c.nome}</h3>
+      <p>${c.capitulos?.length || 0} capítulos • ${c.agenda?.length || 0} provas/trabalhos</p>
+      <div style="display:flex; gap:0.8rem; margin-top:0.8rem;">
+        <button class="primary" onclick="abrirCurso(${c.id})">Abrir</button>
+        <button class="danger" onclick="apagarCurso(${c.id})">Apagar</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+function abrirCurso(id) {
+  cursoAtualId = id;
+  const curso = dados.cursos.find(c => c.id === id);
+  if (!curso) return alert('Curso não encontrado');
+  document.getElementById('nome-curso').textContent = curso.nome;
+  show('capitulos');
+  renderCapitulos();
+}
+
+// ──────────────────────────────────────────────
+// Capítulos
+// ──────────────────────────────────────────────
+function addCapitulo() {
+  const nome = document.getElementById('capitulo-nome').value.trim();
+  if (!nome) return alert('Digite o nome do capítulo');
+  const curso = findCurso();
+  if (!curso) return;
+  curso.capitulos.push({ id: Date.now(), nome, anotacoes: [] });
+  salvar();
+  document.getElementById('capitulo-nome').value = '';
+  renderCapitulos();
+  atualizarDashboard();
+}
+
+function apagarCapitulo(id) {
+  if (!confirm('Apagar este capítulo e todas as anotações? (não pode desfazer)')) return;
+  const curso = findCurso();
+  curso.capitulos = curso.capitulos.filter(cap => cap.id !== id);
+  if (capituloAtualId === id) capituloAtualId = null;
+  salvar();
+  renderCapitulos();
+  atualizarDashboard();
+}
+
+function renderCapitulos() {
+  const cont = document.getElementById('lista-capitulos');
+  const curso = findCurso();
+  cont.innerHTML = curso.capitulos?.length ? '' : '<p style="text-align:center;color:#8b949e;">Nenhum capítulo</p>';
+  curso.capitulos.forEach(cap => {
+    const div = document.createElement('div');
+    div.className = 'card item';
+    div.innerHTML = `
+      <h3>${cap.nome}</h3>
+      <p>${cap.anotacoes?.length || 0} anotações</p>
+      <div style="display:flex; gap:0.8rem; margin-top:0.8rem;">
+        <button class="primary" onclick="abrirCapitulo(${cap.id})">Abrir</button>
+        <button class="danger" onclick="apagarCapitulo(${cap.id})">Apagar</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+function abrirCapitulo(id) {
+  capituloAtualId = id;
+  const curso = findCurso();
+  const cap = curso.capitulos.find(c => c.id === id);
+  if (!cap) return alert('Capítulo não encontrado');
+  document.getElementById('nome-capitulo').textContent = cap.nome;
+  show('anotacoes');
+  renderAnotacoes();
+}
+
+// ──────────────────────────────────────────────
+// Anotações
+// ──────────────────────────────────────────────
+const txtArea = document.getElementById('anotacao-texto');
+txtArea.addEventListener('input', () => {
+  const t = txtArea.value;
+  const p = t.trim().split(/\s+/).length || 0;
+  document.getElementById('contador').textContent = `${p} palavras • ${t.length} caracteres`;
+});
+
+function addAnotacao() {
+  const titulo = document.getElementById('anotacao-titulo').value.trim() || 'Sem título';
+  const texto = txtArea.value.trim();
+  if (!texto) return alert('Escreva o conteúdo');
+  const prio = document.getElementById('prioridade').value;
+
+  const cap = findCapitulo();
+  cap.anotacoes.push({
+    id: Date.now(),
+    titulo,
+    texto,
+    prioridade: prio,
+    data: new Date().toISOString(),
+    ultimaRevisao: null
+  });
+
+  salvar();
+  document.getElementById('anotacao-titulo').value = '';
+  txtArea.value = '';
+  document.getElementById('contador').textContent = '0 palavras • 0 caracteres';
+  renderAnotacoes();
+  atualizarDashboard();
+}
+
+function apagarAnotacao(id) {
+  if (!confirm('Apagar esta anotação?')) return;
+  const cap = findCapitulo();
+  cap.anotacoes = cap.anotacoes.filter(a => a.id !== id);
+  salvar();
+  renderAnotacoes();
+  atualizarDashboard();
+}
+
+function renderAnotacoes() {
+  const cont = document.getElementById('lista-anotacoes');
+  const cap = findCapitulo();
+  
+  cont.innerHTML = cap.anotacoes?.length ? '' : '<p style="text-align:center;color:#8b949e;">Nenhuma anotação</p>';
+  
+  cap.anotacoes.forEach(a => {
+    const div = document.createElement('div');
+    div.className = `item ${a.prioridade}`;
+    div.onclick = () => abrirModal(a.id);
+    div.innerHTML = `
+      <div class="titulo">${a.titulo}</div>
+      <div class="meta">
+        ${new Date(a.data).toLocaleString('pt-BR', {dateStyle:'short', timeStyle:'short'})}
+        ${a.ultimaRevisao ? ' • Revisado em ' + new Date(a.ultimaRevisao).toLocaleDateString('pt-BR') : ''}
+      </div>
+      <div style="margin-top:0.8rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+        <button class="primary" onclick="event.stopPropagation(); abrirModal(${a.id})">Abrir</button>
+        <button class="success" onclick="event.stopPropagation(); marcarRevisado(${a.id})">Revisado</button>
+        <button class="danger" onclick="event.stopPropagation(); apagarAnotacao(${a.id})">Apagar</button>
+      </div>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+// ──────────────────────────────────────────────
+// Modal
+// ──────────────────────────────────────────────
+function abrirModal(id) {
+  const cap = findCapitulo();
+  const anot = cap.anotacoes.find(x => x.id === id);
+  if (!anot) return;
+
+  anotacaoEditId = id;
+  document.getElementById('modal-titulo').textContent = anot.titulo;
+  document.getElementById('modal-meta').innerHTML = `
+    Prioridade: ${anot.prioridade === 'normal' ? 'Normal (verde)' : anot.prioridade === 'importante' ? 'Importante (amarelo)' : 'Muito importante (vermelho)'} • 
+    Criado: ${new Date(anot.data).toLocaleString('pt-BR')}
+    ${anot.ultimaRevisao ? '<br>Revisado em: ' + new Date(anot.ultimaRevisao).toLocaleDateString('pt-BR') : ''}
+  `;
+  document.getElementById('modal-texto').value = anot.texto;
+  document.getElementById('modal').classList.remove('hidden');
+}
+
+function salvarEdicaoModal() {
+  const texto = document.getElementById('modal-texto').value.trim();
+  if (!texto) return alert('O conteúdo não pode ficar vazio');
+
+  const cap = findCapitulo();
+  const anot = cap.anotacoes.find(x => x.id === anotacaoEditId);
+  if (anot) anot.texto = texto;
+
+  salvar();
+  fecharModal();
+  renderAnotacoes();
+}
+
+function fecharModal() {
+  document.getElementById('modal').classList.add('hidden');
+  anotacaoEditId = null;
+}
+
+function marcarRevisado(id) {
+  const cap = findCapitulo();
+  const anot = cap.anotacoes.find(x => x.id === id);
+  if (anot) anot.ultimaRevisao = new Date().toISOString();
+  salvar();
+  renderAnotacoes();
+  atualizarDashboard();
+}
+
+// Modo Estudo
+function modoEstudo() {
+  const cap = findCapitulo();
+  if (!cap?.anotacoes?.length) return alert('Nenhuma anotação');
+
+  let i = 0;
+  const next = () => {
+    if (i >= cap.anotacoes.length) return alert('Fim!');
+    const a = cap.anotacoes[i];
+    alert(`\( {a.titulo}\n\n \){a.texto}\n\n(\( {i+1}/ \){cap.anotacoes.length})`);
+    i++;
+    if (i < cap.anotacoes.length) next();
+  };
+  next();
+}
+
+// Agenda (Trabalhos/Provas)
+function abrirAdicionarAgenda() {
+  show('adicionar-agenda');
+}
+
+function fecharAdicionarAgenda() {
+  show('capitulos');
+  document.getElementById('agenda-descricao').value = '';
+  document.getElementById('agenda-data').value = '';
+}
+
+function addAgenda() {
+  const descricao = document.getElementById('agenda-descricao').value.trim();
+  const data = document.getElementById('agenda-data').value;
+  const prioridade = document.getElementById('agenda-prioridade').value;
+
+  if (!descricao || !data) return alert('Preencha descrição e data');
+
+  const curso = findCurso();
+  curso.agenda = curso.agenda || [];
+  curso.agenda.push({
+    id: Date.now(),
+    descricao,
+    data,
+    prioridade
+  });
+
+  salvar();
+  fecharAdicionarAgenda();
+  alert('Adicionado ao calendário!');
+}
+
+function apagarAgenda(id) {
+  if (!confirm('Apagar este trabalho/prova? (não pode desfazer)')) return;
+  const curso = findCurso();
+  curso.agenda = curso.agenda.filter(item => item.id !== id);
+  salvar();
+  renderAgendaCurso();
+}
+
+function verAgendaCurso() {
+  show('agenda-curso');
+  renderAgendaCurso();
+}
+
+function fecharAgendaCurso() {
+  show('capitulos');
+}
+
+function renderAgendaCurso() {
+  const cont = document.getElementById('lista-agenda');
+  const curso = findCurso();
+  cont.innerHTML = curso.agenda?.length ? '' : '<p style="text-align:center;color:#8b949e;">Nenhum agendamento</p>';
+
+  const agendaOrdenada = (curso.agenda || []).sort((a, b) => new Date(a.data) - new Date(b.data));
+
+  agendaOrdenada.forEach(item => {
+    const div = document.createElement('div');
+    div.className = `agenda-item ${item.prioridade}`;
+    div.innerHTML = `
+      <div class="titulo">${item.descricao}</div>
+      <div class="meta">Data: ${new Date(item.data).toLocaleDateString('pt-BR')}</div>
+      <div style="margin-top:0.5rem; color:#aaa;">
+        Prioridade: ${item.prioridade === 'normal' ? 'Normal 🟢' : item.prioridade === 'importante' ? 'Importante 🟡' : 'Muito importante 🔴'}
+      </div>
+      <button class="danger" onclick="apagarAgenda(${item.id})">Apagar</button>
+    `;
+    cont.appendChild(div);
+  });
+}
+
+// Inicialização
+show('dashboard');
+</script>
+</body>
+</html>
